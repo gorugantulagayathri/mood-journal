@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Mood Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ TOKENS ══ */
+:root {
+  --pink:#f7c5d5; --pink-deep:#e8a0b8; --pink-dark:#c47a99; --pink-bright:#ff8fab;
+  --blue:#b8d4f0; --blue-deep:#8ab8e8; --blue-dark:#5a8cc4;
+  --lav:#d4c8f0; --lav-deep:#b8a8e0;
+  --mint:#c8eedd; --peach:#fde2cc; --yellow:#fef3c7; --yellow-deep:#fcd34d;
+  --paper:#fffdf7; --paper-line:#f0e8d8; --paper-shadow:#d4c4a8;
+  --ring:#e0c8d0;
+  --body-bg:#fff0f5;
+  --text:#3a2535; --text-light:#a08898;
+  --card-bg:#ffffff; --border:#f0d8e8;
+  --shadow:rgba(200,130,170,0.14);
+  --shadow-lg:rgba(200,130,170,0.22);
+  --input-bg:#fff8fb;
+  --washi-1:#ffd6e7; --washi-2:#c7e9ff; --washi-3:#d4f1d4;
+}
+[data-theme="dark"] {
+  --body-bg:#1a1020; --text:#f5e0ee; --text-light:#9a7a8a;
+  --card-bg:#261830; --border:#4a2848; --shadow:rgba(0,0,0,0.35); --shadow-lg:rgba(0,0,0,0.5);
+  --input-bg:#1e1028; --pink-dark:#f0a8c8;
+  --paper:#221428; --paper-line:#3a2040; --paper-shadow:#120818;
+  --ring:#6a3858;
+  --washi-1:rgba(255,180,210,.15); --washi-2:rgba(160,210,255,.15); --washi-3:rgba(160,230,160,.15);
+}
+
+/* ══ BASE ══ */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--body-bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background .35s,color .35s;
+}
+
+/* ── Animated pastel background blobs ── */
+.blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.32;pointer-events:none;z-index:0;animation:blobFloat 8s ease-in-out infinite;}
+.blob-1{width:500px;height:500px;background:var(--pink);top:-140px;left:-140px;animation-delay:0s;}
+.blob-2{width:420px;height:420px;background:var(--blue);bottom:-110px;right:-110px;animation-delay:-4s;}
+.blob-3{width:280px;height:280px;background:var(--lav);top:40%;left:60%;animation-delay:-2s;}
+@keyframes blobFloat{
+  0%,100%{transform:translate(0,0) scale(1);}
+  50%{transform:translate(18px,-18px) scale(1.06);}
+}
+
+/* ── Floating emoji doodles (pure CSS + content) ── */
+.doodles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.doodle{position:absolute;font-size:22px;opacity:.18;animation:doodleDrift linear infinite;}
+.doodle:nth-child(1){left:4%;top:12%;animation-duration:14s;animation-delay:0s;}
+.doodle:nth-child(2){left:90%;top:8%;animation-duration:18s;animation-delay:-5s;}
+.doodle:nth-child(3){left:78%;top:55%;animation-duration:12s;animation-delay:-2s;}
+.doodle:nth-child(4){left:10%;top:70%;animation-duration:16s;animation-delay:-8s;}
+.doodle:nth-child(5){left:50%;top:90%;animation-duration:20s;animation-delay:-3s;}
+.doodle:nth-child(6){left:22%;top:40%;animation-duration:15s;animation-delay:-6s;}
+.doodle:nth-child(7){left:65%;top:20%;animation-duration:13s;animation-delay:-1s;}
+.doodle:nth-child(8){left:38%;top:6%;animation-duration:17s;animation-delay:-9s;}
+@keyframes doodleDrift{
+  0%{transform:translateY(0) rotate(0deg);}
+  50%{transform:translateY(-28px) rotate(12deg);}
+  100%{transform:translateY(0) rotate(0deg);}
+}
+
+/* ══ HEADER ══ */
+header{position:relative;padding:32px 24px 18px;text-align:center;z-index:2;}
+.header-top{display:flex;justify-content:flex-end;gap:8px;max-width:720px;margin:0 auto 10px;padding:0 20px;}
+
+.icon-btn{
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-radius:14px;
+  padding:7px 12px;
+  font-size:17px;
+  cursor:pointer;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+  box-shadow:0 3px 10px var(--shadow);
+}
+.icon-btn:hover{transform:translateY(-3px) rotate(-5deg);box-shadow:0 7px 18px var(--shadow-lg);}
+
+/* Washi-tape title decoration */
+.washi-strip{
+  display:inline-block;
+  background:linear-gradient(90deg,var(--washi-1),var(--washi-2),var(--washi-1));
+  border-radius:4px;
+  padding:3px 22px;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--pink-dark);
+  margin-bottom:10px;
+  box-shadow:0 2px 8px var(--shadow);
+  position:relative;
+}
+.washi-strip::before,.washi-strip::after{
+  content:'';
+  position:absolute;
+  top:50%;transform:translateY(-50%);
+  width:14px;height:26px;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),transparent);
+  border-radius:2px;
+  opacity:.5;
+}
+.washi-strip::before{left:-7px;}
+.washi-strip::after{right:-7px;}
+
+header h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,6vw,3.4rem);
+  font-weight:600;
+  letter-spacing:-.5px;
+  line-height:1.1;
+}
+header h1 em{font-style:italic;color:var(--pink-dark);}
+header p{font-size:13px;color:var(--text-light);margin-top:6px;letter-spacing:.3px;}
+
+/* Stars decoration under title */
+.title-stars{font-size:16px;letter-spacing:6px;margin-top:4px;display:block;opacity:.6;}
+
+/* ══ STREAK BANNER ══ */
+.streak-banner{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;color:var(--pink-dark);font-weight:600;
+  padding-bottom:16px;position:relative;z-index:2;
+  letter-spacing:.2px;
+}
+
+/* ══ MOOD PILLS ══ */
+.mood-strip{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 20px 22px;position:relative;z-index:2;}
+.mood-pill{
+  cursor:pointer;
+  border:2.5px solid transparent;
+  background:var(--card-bg);
+  border-radius:50px;
+  padding:8px 18px;
+  font-size:15px;
+  display:flex;align-items:center;gap:7px;
+  box-shadow:0 3px 12px var(--shadow);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s;
+  user-select:none;
+  font-family:'DM Sans',sans-serif;
+}
+.mood-pill:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 8px 22px var(--shadow-lg);}
+.mood-pill.active{
+  background:linear-gradient(135deg,var(--pink),var(--lav));
+  border-color:var(--pink-dark);
+  font-weight:600;
+  transform:translateY(-2px) scale(1.05);
+  box-shadow:0 6px 20px var(--shadow-lg);
+}
+/* each pill emoji bounces on active */
+.mood-pill.active .pill-emoji{animation:pillBounce .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pillBounce{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(1);}}
+
+/* ══ PROMPT BAR ══ */
+.prompt-bar{max-width:720px;margin:0 auto 18px;padding:0 20px;position:relative;z-index:2;}
+.prompt-chip{
+  background:linear-gradient(135deg,rgba(247,197,213,.25),rgba(212,200,240,.25),rgba(184,212,240,.25));
+  border:2px dashed var(--pink-deep);
+  border-radius:14px;
+  padding:11px 18px;
+  font-size:14px;
+  color:var(--text-light);
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+  transition:all .2s;
+  backdrop-filter:blur(6px);
+}
+.prompt-chip:hover{border-style:solid;color:var(--text);background:linear-gradient(135deg,rgba(247,197,213,.4),rgba(212,200,240,.4),rgba(184,212,240,.4));}
+.prompt-chip span{flex:1;font-style:italic;font-family:'Caveat',cursive;font-size:17px;}
+.prompt-refresh{font-size:18px;display:inline-block;transition:transform .5s;}
+.prompt-chip:hover .prompt-refresh{transform:rotate(180deg);}
+
+/* ══ CONTAINER ══ */
+.container{max-width:720px;margin:0 auto;padding:0 20px 100px;position:relative;z-index:2;}
+
+/* ══════════════════════════════════════
+   🗒️ NOTEBOOK WRITE AREA
+══════════════════════════════════════ */
+.book-shell{
+  position:relative;
+  margin-bottom:36px;
+  filter:drop-shadow(0 10px 32px rgba(180,100,140,.2)) drop-shadow(2px 4px 10px rgba(180,100,140,.12));
+}
+
+/* Hardcover spine */
+.book-shell::before{
+  content:'';
+  position:absolute;
+  left:0;top:8px;bottom:-6px;
+  width:30px;
+  background:linear-gradient(to right,#d490b4,#eebed4,#d490b4,#c87aac);
+  border-radius:8px 0 0 8px;
+  z-index:0;
+}
+/* Spine texture lines */
+.book-shell::after{
+  content:'';
+  position:absolute;
+  left:6px;top:16px;bottom:2px;
+  width:4px;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.3) 0px,rgba(255,255,255,.3) 3px,transparent 3px,transparent 8px);
+  border-radius:2px;
+  z-index:1;
+}
+
+/* Paper page */
+.write-card{
+  position:relative;
+  margin-left:24px;
+  background:var(--paper);
+  border-radius:3px 14px 14px 3px;
+  overflow:visible;
+  z-index:1;
+  background-image:
+    repeating-linear-gradient(to bottom,transparent 0px,transparent 31px,var(--paper-line) 31px,var(--paper-line) 32px);
+  background-size:100% 32px;
+  background-position:0 62px;
+  background-color:var(--paper);
+  box-shadow:inset -4px 0 8px rgba(0,0,0,.04),3px 0 0 #e4d0c0;
+}
+
+/* Red margin line */
+.write-card::before{
+  content:'';
+  position:absolute;
+  left:50px;top:0;bottom:0;
+  width:2px;
+  background:rgba(255,120,140,.28);
+  z-index:2;
+  pointer-events:none;
+}
+
+/* Spiral rings */
+.rings{
+  position:absolute;
+  left:15px;top:0;bottom:0;
+  width:18px;
+  z-index:10;
+  display:flex;flex-direction:column;
+  justify-content:space-evenly;
+  pointer-events:none;
+}
+.ring{
+  width:18px;height:18px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f0d8e0,var(--ring));
+  border:2.5px solid #c8a0b8;
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.5),0 1px 3px rgba(0,0,0,.18);
+  flex-shrink:0;
+}
+.ring::after{
+  content:'';display:block;
+  width:7px;height:7px;
+  background:rgba(255,255,255,.6);
+  border-radius:50%;
+  margin:3px 0 0 3px;
+}
+
+/* Paper header */
+.paper-header{
+  padding:16px 24px 12px 62px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--paper-line);
+  position:relative;z-index:3;
+}
+.paper-label{
+  font-family:'Caveat',cursive;
+  font-size:22px;color:var(--pink-dark);font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.paper-label .lbl-emoji{font-size:20px;animation:spin 6s linear infinite;}
+@keyframes spin{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}
+.char-count{
+  font-size:12px;color:var(--text-light);
+  font-family:'DM Sans',sans-serif;
+  background:var(--washi-2);
+  padding:2px 10px;border-radius:20px;
+  opacity:.8;
+}
+
+/* Washi tape decorations on paper */
+.washi-tape-h{
+  position:absolute;
+  top:-10px;right:40px;
+  width:60px;height:20px;
+  background:linear-gradient(90deg,rgba(255,214,170,.7),rgba(255,230,200,.9),rgba(255,214,170,.7));
+  border-radius:3px;
+  transform:rotate(-2deg);
+  z-index:10;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.washi-tape-h::before{
+  content:'🌼🌼';
+  font-size:9px;
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  letter-spacing:2px;opacity:.7;
+}
+
+/* Sticker decorations on paper corners */
+.sticker{
+  position:absolute;
+  font-size:28px;
+  z-index:10;
+  line-height:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.12));
+  animation:stickerWiggle 3s ease-in-out infinite;
+}
+.sticker-tl{top:-14px;left:28px;animation-delay:0s;transform:rotate(-12deg);}
+.sticker-tr{top:-14px;right:18px;animation-delay:-1.5s;transform:rotate(10deg);}
+@keyframes stickerWiggle{0%,100%{transform:rotate(-12deg);}50%{transform:rotate(-6deg);}}
+.sticker-tr{animation-name:stickerWiggleR;}
+@keyframes stickerWiggleR{0%,100%{transform:rotate(10deg);}50%{transform:rotate(5deg);}}
+
+/* Textarea */
+.paper-textarea{
+  width:100%;
+  min-height:210px;
+  padding:10px 24px 10px 62px;
+  background:transparent;border:none;outline:none;resize:none;
+  font-family:'Caveat',cursive;
+  font-size:21px;
+  line-height:32px;
+  color:var(--text);
+  position:relative;z-index:3;display:block;
+  caret-color:var(--pink-dark);
+}
+.paper-textarea::placeholder{color:#d0a8b8;font-style:italic;}
+.paper-textarea:focus~.write-focus-glow{opacity:1;}
+
+/* subtle glow when focused */
+.write-focus-glow{
+  position:absolute;inset:0;
+  border-radius:3px 14px 14px 3px;
+  box-shadow:0 0 0 3px rgba(228,140,180,.18);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;z-index:0;
+}
+
+/* Paper footer */
+.paper-footer{
+  padding:14px 24px 20px 62px;
+  border-top:2px solid var(--paper-line);
+  display:flex;flex-direction:column;gap:12px;
+  position:relative;z-index:3;
+}
+
+/* Tags row */
+.tags-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+.tags-row input{
+  border:none;border-bottom:2px solid var(--paper-line);border-radius:0;
+  padding:3px 6px;font-size:15px;font-family:'Caveat',cursive;
+  color:var(--text);background:transparent;outline:none;width:120px;
+  transition:border-color .2s;
+}
+.tags-row input::placeholder{color:#d0a8b8;font-style:italic;}
+.tags-row input:focus{border-color:var(--pink-dark);}
+
+.tag-chip{
+  background:linear-gradient(135deg,var(--pink),var(--lav));
+  border-radius:20px;padding:3px 12px;font-size:13px;
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  border:1.5px solid var(--pink-deep);
+  box-shadow:0 2px 6px var(--shadow);
+}
+.tag-rm{cursor:pointer;font-size:11px;opacity:.6;transition:opacity .15s;}
+.tag-rm:hover{opacity:1;}
+
+/* Date + Save */
+.date-save-row{display:flex;align-items:center;gap:12px;}
+.date-save-row input[type="date"]{
+  flex:1;border:none;border-bottom:2px solid var(--paper-line);border-radius:0;
+  padding:4px 4px;font-size:15px;font-family:'Caveat',cursive;
+  color:var(--text);background:transparent;outline:none;
+  transition:border-color .2s;
+}
+.date-save-row input[type="date"]:focus{border-color:var(--pink-dark);}
+
+.add-btn{
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--pink-deep),var(--lav-deep));
+  color:#fff;border:none;border-radius:14px;
+  padding:10px 22px;font-size:15px;
+  font-family:'DM Sans',sans-serif;font-weight:600;
+  cursor:pointer;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+  white-space:nowrap;
+  box-shadow:0 5px 18px rgba(200,130,180,.35);
+  letter-spacing:.2px;
+}
+.add-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 26px rgba(200,130,180,.45);}
+.add-btn:active{transform:translateY(0) scale(.98);}
+
+/* Page-curl */
+.page-curl{
+  position:absolute;bottom:0;right:0;
+  width:32px;height:32px;
+  background:
+    linear-gradient(225deg,var(--paper-shadow) 50%,transparent 50%),
+    linear-gradient(225deg,#ece0cc 46%,var(--paper) 46%);
+  border-radius:0 0 14px 0;
+  box-shadow:-2px -2px 5px rgba(0,0,0,.08);
+  z-index:5;
+}
+
+/* ══ STATS STICKERS ══ */
+.stats-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+.stat-chip{
+  background:var(--card-bg);
+  border-radius:18px;
+  padding:14px 16px 12px;
+  box-shadow:0 4px 16px var(--shadow);
+  border:2px solid var(--border);
+  flex:1;min-width:82px;text-align:center;
+  position:relative;overflow:hidden;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.stat-chip:hover{transform:translateY(-3px) rotate(-1deg);}
+/* colourful top strip */
+.stat-chip::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:18px 18px 0 0;}
+.stat-chip:nth-child(1)::before{background:linear-gradient(90deg,var(--pink-bright),var(--pink-deep));}
+.stat-chip:nth-child(2)::before{background:linear-gradient(90deg,var(--yellow-deep),var(--peach));}
+.stat-chip:nth-child(3)::before{background:linear-gradient(90deg,var(--lav-deep),var(--blue-deep));}
+.stat-chip:nth-child(4)::before{background:linear-gradient(90deg,#ff9f7f,#ffcc80);}
+.stat-chip .num{font-family:'Playfair Display',serif;font-size:26px;color:var(--pink-dark);display:block;line-height:1;}
+.stat-chip .label{font-size:11px;color:var(--text-light);margin-top:3px;letter-spacing:.3px;}
+
+/* ══ TABS ══ */
+.tabs{
+  display:flex;background:var(--card-bg);
+  border-radius:18px;padding:5px;
+  box-shadow:0 4px 14px var(--shadow);
+  margin-bottom:22px;border:2px solid var(--border);
+  gap:4px;
+}
+.tab{
+  flex:1;text-align:center;padding:9px 6px;border-radius:13px;
+  font-size:13px;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  color:var(--text-light);border:none;background:none;
+  font-weight:500;
+}
+.tab:hover{background:rgba(247,197,213,.2);transform:translateY(-1px);}
+.tab.active{
+  background:linear-gradient(135deg,var(--pink),var(--lav));
+  color:var(--text);font-weight:700;
+  box-shadow:0 3px 10px var(--shadow);
+  transform:translateY(-1px);
+}
+
+/* ══ CONTROLS ══ */
+.controls-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.section-title{
+  font-family:'Playfair Display',serif;font-size:20px;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;}
+.filter-btn{
+  background:var(--card-bg);border:2px solid var(--border);
+  border-radius:10px;padding:5px 13px;font-size:12px;
+  font-family:'DM Sans',sans-serif;color:var(--text-light);cursor:pointer;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);font-weight:500;
+}
+.filter-btn:hover{transform:translateY(-2px);box-shadow:0 4px 10px var(--shadow);}
+.filter-btn.active{
+  background:linear-gradient(135deg,var(--pink),var(--lav));
+  border-color:var(--pink-dark);color:var(--text);
+  box-shadow:0 3px 10px var(--shadow);transform:translateY(-1px);
+}
+
+/* ══ SEARCH ══ */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-wrap input{
+  width:100%;padding:11px 16px 11px 42px;
+  border:2px solid var(--border);border-radius:14px;
+  font-size:14px;font-family:'DM Sans',sans-serif;
+  color:var(--text);background:var(--card-bg);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.search-wrap input:focus{border-color:var(--pink-dark);box-shadow:0 4px 16px var(--shadow-lg);}
+.search-wrap input::placeholder{color:#d0a8c0;}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;}
+
+/* ══ TAG FILTERS ══ */
+.tag-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.tag-filter-chip{
+  background:var(--card-bg);border:2px solid var(--border);
+  border-radius:20px;padding:4px 13px;font-size:12px;
+  cursor:pointer;transition:all .2s;color:var(--text-light);font-weight:500;
+}
+.tag-filter-chip:hover{transform:translateY(-2px);}
+.tag-filter-chip.active{
+  background:linear-gradient(135deg,var(--blue),var(--lav));
+  border-color:var(--blue-dark);color:var(--text);
+}
+
+/* ══ ENTRY CARDS ══ */
+.entry{
+  background:var(--card-bg);
+  border-radius:6px 18px 18px 6px;
+  padding:20px 22px 16px;
+  margin-bottom:14px;
+  box-shadow:0 4px 18px var(--shadow);
+  border:2px solid var(--border);
+  border-left:5px solid transparent;
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+  animation:cardIn .35s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative;
+  overflow:hidden;
+}
+/* Rainbow left border per entry index */
+.entry:nth-child(4n+1){border-left-color:var(--pink-deep);}
+.entry:nth-child(4n+2){border-left-color:var(--blue-deep);}
+.entry:nth-child(4n+3){border-left-color:var(--lav-deep);}
+.entry:nth-child(4n+4){border-left-color:#a8d8a0;}
+
+/* subtle washi tape top on each card */
+.entry::before{
+  content:'';
+  position:absolute;
+  top:0;left:30px;
+  width:50px;height:8px;
+  border-radius:0 0 4px 4px;
+  opacity:.55;
+}
+.entry:nth-child(4n+1)::before{background:linear-gradient(90deg,var(--pink),var(--pink-deep));}
+.entry:nth-child(4n+2)::before{background:linear-gradient(90deg,var(--blue),var(--blue-deep));}
+.entry:nth-child(4n+3)::before{background:linear-gradient(90deg,var(--lav),var(--lav-deep));}
+.entry:nth-child(4n+4)::before{background:linear-gradient(90deg,#c8eedd,#a0d8a0);}
+
+.entry.pinned{box-shadow:0 4px 18px var(--shadow),0 0 0 2px var(--pink-dark);}
+.entry:hover{transform:translateY(-4px) rotate(.3deg);box-shadow:0 12px 32px var(--shadow-lg);}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+.entry-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.entry-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mood-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--pink),var(--lav));
+  border-radius:20px;padding:4px 13px;font-size:13px;font-weight:600;
+  color:var(--text);border:1.5px solid var(--pink-deep);
+  box-shadow:0 2px 8px var(--shadow);
+}
+.date{font-size:12px;color:var(--text-light);}
+.pin-icon{font-size:14px;}
+
+.entry-text{
+  font-size:15px;line-height:1.75;color:var(--text);
+  margin-bottom:10px;word-break:break-word;white-space:pre-wrap;
+  font-family:'DM Sans',sans-serif;
+}
+.entry-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.entry-tag{
+  background:linear-gradient(135deg,rgba(184,212,240,.4),rgba(212,200,240,.4));
+  border:1px solid var(--blue-deep);
+  border-radius:20px;padding:2px 10px;font-size:12px;color:var(--blue-dark);font-weight:500;
+}
+
+.entry-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.entry-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+.btn-sm{
+  background:none;border:2px solid var(--border);border-radius:10px;
+  padding:5px 12px;font-size:12px;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  color:var(--text-light);font-weight:500;
+}
+.btn-sm:hover{background:var(--input-bg);color:var(--text);transform:translateY(-2px);box-shadow:0 4px 10px var(--shadow);}
+.delete-btn{color:#e07070;border-color:#f5c8c8;}
+.delete-btn:hover{background:#fff5f5;color:#c04040;border-color:#f0a0a0;}
+
+.star-btn{
+  background:none;border:none;font-size:20px;cursor:pointer;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  line-height:1;padding:0;
+}
+.star-btn:hover{transform:scale(1.4) rotate(-10deg);}
+
+/* ══ ON THIS DAY ══ */
+.otd-card{
+  background:linear-gradient(135deg,rgba(247,197,213,.2),rgba(212,200,240,.2),rgba(184,212,240,.15));
+  border:2px dashed var(--pink-deep);border-radius:18px;
+  padding:18px 20px;margin-bottom:14px;position:relative;overflow:hidden;
+}
+.otd-card::after{content:'📅';position:absolute;right:16px;top:14px;font-size:28px;opacity:.18;}
+.otd-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--pink-dark);font-weight:700;margin-bottom:6px;}
+.otd-text{font-size:14px;line-height:1.65;color:var(--text);}
+.otd-meta{font-size:12px;color:var(--text-light);margin-top:6px;}
+
+/* ══ EMPTY ══ */
+.empty{text-align:center;padding:52px 20px;color:var(--text-light);}
+.empty .empty-icon{font-size:52px;margin-bottom:14px;display:block;animation:emptyBounce 2s ease-in-out infinite;}
+@keyframes emptyBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.empty p{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;margin-bottom:4px;}
+.empty span{font-size:13px;}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;bottom:30px;left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:linear-gradient(135deg,var(--pink-dark),var(--lav-deep));
+  color:#fff;padding:11px 26px;border-radius:30px;
+  font-size:14px;font-weight:600;
+  z-index:300;transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;box-shadow:0 8px 28px rgba(200,100,160,.35);
+  letter-spacing:.2px;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(40,20,40,.45);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--card-bg);border-radius:24px;padding:32px;
+  width:90%;max-width:500px;
+  box-shadow:0 24px 64px rgba(0,0,0,.24);
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  border:2px solid var(--border);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+.modal h2{font-family:'Playfair Display',serif;margin-bottom:16px;color:var(--text);font-size:22px;}
+.modal textarea{
+  width:100%;height:120px;margin-bottom:14px;font-size:15px;padding:14px;
+  border:2px solid var(--border);border-radius:14px;
+  font-family:'DM Sans',sans-serif;resize:none;outline:none;
+  background:var(--input-bg);color:var(--text);
+  transition:border-color .2s;
+}
+.modal textarea:focus{border-color:var(--pink-dark);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:7px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink-deep),var(--lav-deep));border-radius:4px;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:520px){
+  .stats-row{gap:7px;}
+  .stat-chip{padding:11px 8px;}
+  .stat-chip .num{font-size:20px;}
+  .tab{font-size:12px;padding:8px 3px;}
+  .book-shell::before{width:22px;}
+  .write-card{margin-left:18px;}
+  .paper-header,.paper-textarea,.paper-footer{padding-left:42px;}
+  .write-card::before{left:36px;}
+  .sticker{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Animated background blobs -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- Floating emoji doodles -->
+<div class="doodles">
+  <span class="doodle">🌸</span>
+  <span class="doodle">⭐</span>
+  <span class="doodle">🌙</span>
+  <span class="doodle">🦋</span>
+  <span class="doodle">🌈</span>
+  <span class="doodle">✨</span>
+  <span class="doodle">🍓</span>
+  <span class="doodle">🌻</span>
+</div>
+
+<header>
+  <div class="header-top">
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle dark mode">🌙</button>
+  </div>
+  <div class="washi-strip">✦ Personal Journal ✦</div>
+  <h1>My Mood <em>Journal</em> 🌸</h1>
+  <p>A cosy little space just for you 💕</p>
+  <span class="title-stars">✿ ✦ ✿ ✦ ✿</span>
+</header>
+
+<div class="streak-banner" id="streakBanner"></div>
+
+<!-- Mood pills -->
+<div class="mood-strip">
+  <div class="mood-pill active" data-mood="😊 Happy" onclick="selectMood(this)"><span class="pill-emoji">😊</span> Happy</div>
+  <div class="mood-pill" data-mood="😌 Calm" onclick="selectMood(this)"><span class="pill-emoji">😌</span> Calm</div>
+  <div class="mood-pill" data-mood="😔 Sad" onclick="selectMood(this)"><span class="pill-emoji">😔</span> Sad</div>
+  <div class="mood-pill" data-mood="😡 Angry" onclick="selectMood(this)"><span class="pill-emoji">😡</span> Angry</div>
+  <div class="mood-pill" data-mood="😴 Tired" onclick="selectMood(this)"><span class="pill-emoji">😴</span> Tired</div>
+  <div class="mood-pill" data-mood="🤩 Excited" onclick="selectMood(this)"><span class="pill-emoji">🤩</span> Excited</div>
+  <div class="mood-pill" data-mood="😰 Anxious" onclick="selectMood(this)"><span class="pill-emoji">😰</span> Anxious</div>
+  <div class="mood-pill" data-mood="🥰 Grateful" onclick="selectMood(this)"><span class="pill-emoji">🥰</span> Grateful</div>
+</div>
+
+<!-- Writing prompt -->
+<div class="prompt-bar">
+  <div class="prompt-chip" onclick="usePrompt()">
+    💭 <span id="promptText"></span>
+    <span class="prompt-refresh" onclick="event.stopPropagation();newPrompt()">🔄</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 🗒️ Notebook area -->
+  <div class="book-shell">
+    <div class="rings" id="rings"></div>
+    <div class="write-card">
+      <!-- Sticker decorations -->
+      <div class="sticker sticker-tl">🌺</div>
+      <div class="sticker sticker-tr">⭐</div>
+      <!-- Washi tape -->
+      <div class="washi-tape-h"></div>
+
+      <div class="paper-header">
+        <span class="paper-label"><span class="lbl-emoji">🌸</span> Dear Journal,</span>
+        <span class="char-count" id="charCount">0 / 500</span>
+      </div>
+
+      <textarea
+        class="paper-textarea"
+        id="text"
+        placeholder="Write freely — this is just for you… 🤍"
+        maxlength="500"
+        oninput="updateChar()"
+        rows="7"
+      ></textarea>
+      <div class="write-focus-glow"></div>
+
+      <div class="paper-footer">
+        <div class="tags-row">
+          <input type="text" id="tagInput" placeholder="🏷 add tag + Enter" onkeydown="handleTagInput(event)" maxlength="20">
+          <div id="currentTags"></div>
+        </div>
+        <div class="date-save-row">
+          <input type="date" id="entryDate">
+          <button class="add-btn" onclick="addEntry()">🌸 Save Entry</button>
+        </div>
+      </div>
+
+      <div class="page-curl"></div>
+    </div>
+  </div>
+
+  <!-- Stats stickers -->
+  <div class="stats-row" id="statsRow"></div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('entries',this)">📝 Entries</button>
+    <button class="tab" onclick="switchTab('onthisday',this)">📅 On This Day</button>
+  </div>
+
+  <!-- ENTRIES TAB -->
+  <div id="tab-entries">
+    <div class="controls-bar">
+      <span class="section-title">✨ Your Entries</span>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('all',this)">🗂 All</button>
+        <button class="filter-btn" onclick="setFilter('fav',this)">⭐ Faved</button>
+        <button class="filter-btn" onclick="setFilter('pinned',this)">📌 Pinned</button>
+        <button class="filter-btn" id="sortBtn" onclick="setSort(this)">↓ Newest</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search entries, moods, tags…" oninput="renderEntries()">
+    </div>
+    <div class="tag-filter-row" id="tagFilterRow"></div>
+    <div id="entries"></div>
+  </div>
+
+  <!-- ON THIS DAY TAB -->
+  <div id="tab-onthisday" style="display:none;">
+    <div id="otdContent"></div>
+  </div>
+
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>✏️ Edit Entry</h2>
+    <textarea id="editText" maxlength="500" placeholder="Update your entry…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="closeModal('editModal')">Cancel</button>
+      <button class="add-btn" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem("moodJournal_v3")) || [];
+let selectedMood = "😊 Happy";
+let currentFilter = "all";
+let sortAsc = false;
+let editIndex = null;
+let currentTags = [];
+let activeTagFilter = null;
+let isDark = localStorage.getItem("mjDark") === "1";
+
+const PROMPTS = [
+  "What made you smile today? 😊",
+  "What's something you're proud of this week? 🌟",
+  "What's been weighing on your mind lately? 💭",
+  "Describe your energy level in three words ⚡",
+  "What do you wish someone knew about how you feel? 🤍",
+  "What's one thing you want to let go of? 🍃",
+  "What are you looking forward to? 🌈",
+  "Write about a moment of peace you had today 🕊️",
+  "What challenged you today and how did you handle it? 💪",
+  "What's a small win you haven't celebrated yet? 🎉",
+  "If your mood had a colour today, what would it be? 🎨",
+  "What would make tomorrow better than today? 🌅",
+  "Who made your day a little brighter? ☀️",
+  "What's something you noticed today that you usually rush past? 🌸",
+  "What do you need right now? 💕",
+];
+let promptIdx = Math.floor(Math.random() * PROMPTS.length);
+
+document.getElementById("entryDate").valueAsDate = new Date();
+if (isDark) { document.documentElement.setAttribute("data-theme","dark"); document.getElementById("themeBtn").textContent="☀️"; }
+buildRings();
+newPrompt();
+renderStats();
+renderEntries();
+renderStreak();
+
+function buildRings() {
+  const wrap = document.getElementById("rings");
+  wrap.innerHTML = "";
+  for (let i = 0; i < 13; i++) {
+    const r = document.createElement("div");
+    r.className = "ring";
+    wrap.appendChild(r);
+  }
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "");
+  document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("mjDark", isDark ? "1" : "0");
+}
+
+function newPrompt() {
+  promptIdx = (promptIdx + 1) % PROMPTS.length;
+  document.getElementById("promptText").textContent = PROMPTS[promptIdx];
+}
+function usePrompt() {
+  const ta = document.getElementById("text");
+  if (!ta.value.trim()) { ta.value = PROMPTS[promptIdx] + "\n\n"; ta.focus(); updateChar(); }
+}
+
+function selectMood(el) {
+  document.querySelectorAll(".mood-pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  selectedMood = el.dataset.mood;
+}
+
+function updateChar() {
+  document.getElementById("charCount").textContent = document.getElementById("text").value.length + " / 500";
+}
+
+function handleTagInput(e) {
+  if (e.key === "Enter" || e.key === ",") {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/^#/, "").toLowerCase();
+    if (val && !currentTags.includes(val) && currentTags.length < 5) {
+      currentTags.push(val);
+      renderCurrentTags();
+    }
+    e.target.value = "";
+  }
+}
+function removeTag(t) { currentTags = currentTags.filter(x => x !== t); renderCurrentTags(); }
+function renderCurrentTags() {
+  document.getElementById("currentTags").innerHTML = currentTags.map(t =>
+    `<span class="tag-chip">#${esc(t)} <span class="tag-rm" onclick="removeTag('${esc(t)}')">✕</span></span>`
+  ).join("");
+}
+
+function addEntry() {
+  const text = document.getElementById("text").value.trim();
+  if (!text) { showToast("Write something first! ✍️"); return; }
+  const rawDate = document.getElementById("entryDate").value;
+  const dateObj = rawDate ? new Date(rawDate + "T12:00:00") : new Date();
+  const dateStr = dateObj.toLocaleDateString("en-IN", {weekday:"short",year:"numeric",month:"short",day:"numeric"});
+  const isoDate = dateObj.toISOString().split("T")[0];
+  entries.unshift({text, mood:selectedMood, date:dateStr, isoDate, fav:false, pinned:false, tags:[...currentTags], id:Date.now()});
+  save();
+  document.getElementById("text").value = "";
+  document.getElementById("charCount").textContent = "0 / 500";
+  document.getElementById("entryDate").valueAsDate = new Date();
+  currentTags = []; renderCurrentTags();
+  renderEntries(); renderStats(); renderStreak();
+  showToast("Entry saved 🌸");
+}
+
+function deleteEntry(id) { entries = entries.filter(e => e.id !== id); save(); renderEntries(); renderStats(); renderStreak(); showToast("🗑️ Entry deleted"); }
+function toggleFav(id) { const e = entries.find(e=>e.id===id); if(e){e.fav=!e.fav;save();renderEntries();showToast(e.fav?"⭐ Favourited!":"Removed from faves");} }
+function togglePin(id) { const e = entries.find(e=>e.id===id); if(e){e.pinned=!e.pinned;save();renderEntries();showToast(e.pinned?"📌 Pinned to top!":"Unpinned");} }
+
+function openEdit(id) {
+  const e = entries.find(e=>e.id===id); if(!e) return;
+  editIndex = id;
+  document.getElementById("editText").value = e.text;
+  openModal("editModal");
+}
+function saveEdit() {
+  const t = document.getElementById("editText").value.trim();
+  if(!t){showToast("Text can't be empty!");return;}
+  const e = entries.find(e=>e.id===editIndex);
+  if(e){e.text=t;save();renderEntries();showToast("✨ Updated!");}
+  closeModal("editModal");
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); if(id==="editModal") editIndex=null; }
+function save() { localStorage.setItem("moodJournal_v3", JSON.stringify(entries)); }
+
+function setFilter(f,btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active"); renderEntries();
+}
+function setSort(btn) {
+  sortAsc = !sortAsc;
+  btn.textContent = sortAsc ? "↑ Oldest" : "↓ Newest";
+  renderEntries();
+}
+
+function calcStreak() {
+  const dates = [...new Set(entries.map(e=>e.isoDate).filter(Boolean))].sort().reverse();
+  if(!dates.length) return 0;
+  let streak=0, d=new Date(); d.setHours(12,0,0,0);
+  for(let i=0;i<365;i++){
+    const iso=d.toISOString().split("T")[0];
+    if(dates.includes(iso)){streak++;d.setDate(d.getDate()-1);}
+    else if(i===0){d.setDate(d.getDate()-1);}
+    else break;
+  }
+  return streak;
+}
+function renderStreak() {
+  const s = calcStreak();
+  document.getElementById("streakBanner").textContent = s>0
+    ? `🔥 ${s}-day journaling streak — you're on fire!`
+    : `✨ Start your streak by writing today!`;
+}
+
+function renderStats() {
+  const total=entries.length, faved=entries.filter(e=>e.fav).length;
+  const mc={}; entries.forEach(e=>{mc[e.mood]=(mc[e.mood]||0)+1;});
+  const top=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];
+  const streak=calcStreak();
+  document.getElementById("statsRow").innerHTML=`
+    <div class="stat-chip"><span class="num">📓 ${total}</span><span class="label">Entries</span></div>
+    <div class="stat-chip"><span class="num">⭐ ${faved}</span><span class="label">Favourited</span></div>
+    <div class="stat-chip"><span class="num">${top?top[0].split(' ')[0]:'—'}</span><span class="label">Top Mood</span></div>
+    <div class="stat-chip"><span class="num">🔥 ${streak}</span><span class="label">Day Streak</span></div>`;
+}
+
+function getAllTags(){const a={};entries.forEach(e=>(e.tags||[]).forEach(t=>{a[t]=(a[t]||0)+1;}));return Object.entries(a).sort((a,b)=>b[1]-a[1]);}
+function renderTagFilters(){
+  const tags=getAllTags();
+  if(!tags.length){document.getElementById("tagFilterRow").innerHTML="";return;}
+  document.getElementById("tagFilterRow").innerHTML=
+    `<span class="tag-filter-chip ${!activeTagFilter?'active':''}" onclick="setTagFilter(null)">🏷 All</span>`+
+    tags.map(([t])=>`<span class="tag-filter-chip ${activeTagFilter===t?'active':''}" onclick="setTagFilter('${esc(t)}')">#${esc(t)}</span>`).join("");
+}
+function setTagFilter(t){activeTagFilter=t;renderEntries();}
+
+function renderEntries() {
+  renderTagFilters();
+  const container=document.getElementById("entries");
+  const query=document.getElementById("searchInput").value.toLowerCase();
+  let filtered=[...entries];
+  if(currentFilter==="fav") filtered=filtered.filter(e=>e.fav);
+  if(currentFilter==="pinned") filtered=filtered.filter(e=>e.pinned);
+  if(query) filtered=filtered.filter(e=>e.text.toLowerCase().includes(query)||e.mood.toLowerCase().includes(query)||(e.tags||[]).some(t=>t.includes(query)));
+  if(activeTagFilter) filtered=filtered.filter(e=>(e.tags||[]).includes(activeTagFilter));
+  const pinned=filtered.filter(e=>e.pinned), rest=filtered.filter(e=>!e.pinned);
+  filtered=sortAsc?[...pinned,...rest].reverse():[...pinned,...rest];
+
+  if(!filtered.length){
+    container.innerHTML=`<div class="empty"><span class="empty-icon">🌸</span><p>${query?"No entries found…":"No entries yet…"}</p><span>${query?"Try a different search 🔍":"Start writing above! 💕"}</span></div>`;
+    return;
+  }
+  container.innerHTML=filtered.map(entry=>`
+    <div class="entry${entry.pinned?' pinned':''}">
+      <div class="entry-header">
+        <div class="entry-meta">
+          ${entry.pinned?'<span class="pin-icon">📌</span>':''}
+          <span class="mood-badge">${entry.mood}</span>
+          <span class="date">📅 ${entry.date}</span>
+        </div>
+        <button class="star-btn" onclick="toggleFav(${entry.id})" title="${entry.fav?'Unfavourite':'Favourite'}">${entry.fav?'⭐':'🤍'}</button>
+      </div>
+      <div class="entry-text">${esc(entry.text)}</div>
+      ${(entry.tags||[]).length?`<div class="entry-tags">${entry.tags.map(t=>`<span class="entry-tag">🏷 #${esc(t)}</span>`).join("")}</div>`:""}
+      <div class="entry-footer">
+        <div class="entry-actions">
+          <button class="btn-sm" onclick="openEdit(${entry.id})">✏️ Edit</button>
+          <button class="btn-sm" onclick="togglePin(${entry.id})">${entry.pinned?'📌 Unpin':'📌 Pin'}</button>
+          <button class="btn-sm delete-btn" onclick="deleteEntry(${entry.id})">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function renderOnThisDay() {
+  const today=new Date(), md=(today.getMonth()+1)+"-"+today.getDate();
+  const past=entries.filter(e=>{
+    if(!e.isoDate)return false;
+    const d=new Date(e.isoDate+"T12:00:00");
+    return (d.getMonth()+1)+"-"+d.getDate()===md&&d.getFullYear()<today.getFullYear();
+  });
+  const c=document.getElementById("otdContent");
+  if(!past.length){
+    c.innerHTML=`<div class="empty"><span class="empty-icon">📅</span><p>Nothing from this day yet…</p><span>Keep journaling and check back next year! 🌱</span></div>`;
+    return;
+  }
+  c.innerHTML=`<p style="font-size:13px;color:var(--text-light);margin-bottom:14px;font-style:italic;">✨ On this day in previous years…</p>`+
+    past.map(e=>`<div class="otd-card"><div class="otd-label">📅 On This Day</div><div class="otd-text">${esc(e.text)}</div><div class="otd-meta">${e.mood} · ${e.date}</div></div>`).join("");
+}
+
+function switchTab(name,btn) {
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  ["entries","onthisday"].forEach(t=>{document.getElementById("tab-"+t).style.display=t===name?"block":"none";});
+  if(name==="onthisday") renderOnThisDay();
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+function esc(str){return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+document.querySelectorAll(".modal-overlay").forEach(el=>{
+  el.addEventListener("click",function(e){if(e.target===this)closeModal(this.id);});
+});
+</script>
+</body>
+</html>
